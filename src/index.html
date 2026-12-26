@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>مستخرج جلسات Telethon — يعمل محلياً على بياناتك</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-border: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-hover: #15803d;
+      --danger: #dc2626;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.35);
+      --warn-text: #fcd34d;
+      --ok-bg: rgba(22, 163, 74, 0.14);
+      --ok-border: rgba(22, 163, 74, 0.4);
+      --err-bg: rgba(220, 38, 38, 0.14);
+      --err-border: rgba(220, 38, 38, 0.4);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .header h1 {
+      font-size: 1.35rem;
+      margin: 0 0 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: #86efac;
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .ltr {
+      direction: ltr;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      transition: opacity 0.15s, background 0.15s;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary { background: var(--primary); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); }
+    .btn-success:hover:not(:disabled) { background: var(--success-hover); }
+    .btn-danger { background: var(--danger); }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid #334155;
+      color: var(--muted);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: #60a5fa;
+      font-size: 0.8rem;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .alert {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .alert.show { display: block; }
+    .alert-info { background: rgba(37, 99, 235, 0.15); border: 1px solid rgba(59, 130, 246, 0.4); color: #bfdbfe; }
+    .alert-ok { background: var(--ok-bg); border: 1px solid var(--ok-border); color: #bbf7d0; }
+    .alert-err { background: var(--err-bg); border: 1px solid var(--err-border); color: #fecaca; }
+    .alert-warn { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); }
+
+    .hidden { display: none !important; }
+
+    .session-box {
+      width: 100%;
+      min-height: 92px;
+      font-size: 0.78rem;
+      word-break: break-all;
+      resize: none;
+    }
+
+    .meta-line {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .history-item {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .history-info {
+      font-size: 0.82rem;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-info small {
+      display: block;
+      color: var(--muted);
+    }
+
+    .mini-btn {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tip {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🔐 مستخرج جلسات Telethon</h1>
+      <span class="badge">اتصال مباشر من بيانات موبايلك • بدون سيرفر وسيط</span>
+    </div>
+
+    <div id="airplaneAlert" class="alert alert-warn">
+      ✈️ <b>تذكير أمان:</b> استخرجت <span id="airplaneCount">5</span> أرقام حتى الآن. يفضّل تشغيل <b>وضع الطيران 10 ثوانٍ</b> ثم إغلاقه لتجديد IP بيانات الموبايل قبل المتابعة.
+    </div>
+
+    <div id="statusAlert" class="alert"></div>
+
+    <!-- إعدادات API -->
+    <div class="card">
+      <div class="card-title">
+        <span>⚙️ بيانات API (تُحفظ على موبايلك فقط)</span>
+        <button id="toggleApiBtn" class="link-btn" type="button">إخفاء</button>
+      </div>
+      <div id="apiBody">
+        <label for="apiId">API ID</label>
+        <input id="apiId" class="ltr" type="number" inputmode="numeric" placeholder="مثال: 20401234" />
+
+        <label for="apiHash">API Hash</label>
+        <input id="apiHash" class="ltr" type="text" placeholder="مثال: a1b2c3d4e5f6..." autocomplete="off" />
+
+        <label for="devicePreset">بصمة الجهاز (تلقائي عشوائي)</label>
+        <select id="devicePreset">
+          <option value="random">🎲 جهاز أندرويد عشوائي لكل رقم (موصى به)</option>
+          <option value="s23">Samsung Galaxy S23 (Android 13)</option>
+          <option value="pixel8">Google Pixel 8 (Android 14)</option>
+          <option value="redmi12">Xiaomi Redmi Note 12 (Android 13)</option>
+          <option value="iphone15">iPhone 15 (iOS 17.4)</option>
+        </select>
+
+        <button id="saveApiBtn" class="btn btn-ghost" type="button">💾 حفظ الإعدادات محلياً</button>
+      </div>
+    </div>
+
+    <!-- خطوة 1: إدخال الرقم -->
+    <div id="stepPhone" class="card">
+      <div class="card-title"><span>📱 1) إدخال رقم الهاتف</span></div>
+      <label for="phoneInput">الرقم مع كود الدولة (مثال: 201012345678+)</label>
+      <input id="phoneInput" class="ltr" type="tel" inputmode="tel" placeholder="+201012345678" />
+      <button id="sendCodeBtn" class="btn btn-primary" type="button">📩 طلب كود التحقق</button>
+    </div>
+
+    <!-- خطوة 2: إدخال الكود -->
+    <div id="stepCode" class="card hidden">
+      <div class="card-title"><span>🔢 2) إدخال كود التحقق</span></div>
+      <label for="codeInput">الكود الذي وصلك في تيليجرام أو SMS (يُكتب عادي بدون قلق):</label>
+      <input id="codeInput" class="ltr" type="text" inputmode="numeric" placeholder="12345" autocomplete="one-time-code" />
+      <div class="row-2">
+        <button id="submitCodeBtn" class="btn btn-success" type="button">✅ تأكيد الكود</button>
+        <button id="cancelLoginBtn" class="btn btn-danger" type="button">❌ إلغاء</button>
+      </div>
+    </div>
+
+    <!-- خطوة 3: كلمة سر 2FA -->
+    <div id="step2FA" class="card hidden">
+      <div class="card-title"><span>🛡 3) التحقق بخطوتين (2FA)</span></div>
+      <div id="twofaHint" class="meta-line"></div>
+      <label for="passwordInput">أدخل كلمة سر السحابة (2FA):</label>
+      <input id="passwordInput" class="ltr" type="password" placeholder="••••••••" />
+      <div class="row-2">
+        <button id="submit2faBtn" class="btn btn-success" type="button">🔓 تأكيد كلمة السر</button>
+        <button id="cancel2faBtn" class="btn btn-danger" type="button">❌ إلغاء</button>
+      </div>
+    </div>
+
+    <!-- النتيجة: جلسة Telethon جاهزة -->
+    <div id="stepResult" class="card hidden">
+      <div class="card-title"><span>✅ جلسة Telethon جاهزة (StringSession)</span></div>
+      <div id="accountMeta" class="meta-line"></div>
+      <textarea id="sessionOutput" class="ltr session-box" readonly></textarea>
+      <div class="row-2" style="margin-bottom: 8px;">
+        <button id="copySessionBtn" class="btn btn-success" type="button">📋 نسخ الجلسة</button>
+        <button id="newLoginBtn" class="btn btn-primary" type="button">➕ استخراج رقم جديد</button>
+      </div>
+      <div class="tip">الصق هذا النص مباشرة في البوت من زر «إضافة StringSession».</div>
+    </div>
+
+    <!-- سجل جلسات هذه الدفعة (في الذاكرة فقط) -->
+    <div id="historyCard" class="card hidden">
+      <div class="card-title">
+        <span>📦 جلسات هذه الدفعة (<span id="historyCount">0</span>)</span>
+        <button id="clearHistoryBtn" class="link-btn" style="color:#f87171;" type="button">مسح السجل</button>
+      </div>
+      <div id="historyList"></div>
+      <button id="downloadAllBtn" class="btn btn-ghost" type="button">📥 تحميل كل الجلسات كملف (.txt)</button>
+    </div>
+
+    <div class="tip">
+      🔒 يعمل 100% داخل المتصفح عبر WebSocket مباشر مع تيليجرام.<br />
+      لا يتم إرسال رقمك أو كودك أو جلستك لأي سيرفر خارجي.
+    </div>
+  </div>
+</body>
+</html>
